@@ -1,5 +1,6 @@
 import { useContext } from "react";
 import { CartContext } from "../context/CartContext";
+import Checkout from "./Checkout";
 
 export default function Cart() {
   const {
@@ -8,63 +9,76 @@ export default function Cart() {
     addToCart,
     decreaseQty,
     removeFromCart,
-    clearCart
+    clearCart,
   } = useContext(CartContext);
 
   return (
     <div className="container mt-4">
-      <h2 className="mb-4">Your Cart</h2>
+      <h2 className="mb-4">🛒 Your Cart</h2>
 
       {cartItems.length === 0 && (
-        <div className="alert alert-info">Cart is empty</div>
+        <div className="alert alert-info">Your cart is empty.</div>
       )}
 
-      {cartItems.map(item => (
+      {cartItems.map((item) => (
         <div className="card mb-3 shadow-sm" key={item.id}>
           <div className="card-body d-flex justify-content-between align-items-center">
-            
+
             <div>
-              <h5>{item.name}</h5>
-              <p className="mb-1">Price: ₱{item.price}</p>
-              <p className="mb-0">Qty: {item.qty}</p>
+              <h5 className="mb-1">{item.name}</h5>
+              <p className="mb-0 text-muted" style={{ fontSize: "14px" }}>
+                ₱{item.price.toLocaleString()} × {item.qty}
+              </p>
+              <p className="mb-0 fw-semibold" style={{ color: "#6b3fa0" }}>
+                ₱{(item.price * item.qty).toLocaleString()}   {/* ✅ line total */}
+              </p>
             </div>
 
             <div className="btn-group">
               <button
                 onClick={() => addToCart(item)}
-                className="btn btn-success"
+                className="btn btn-sm btn-success"
               >
                 +
               </button>
 
               <button
                 onClick={() => decreaseQty(item.id)}
-                className="btn btn-warning"
+                className="btn btn-sm btn-warning"
               >
-                -
+                −
               </button>
 
               <button
                 onClick={() => removeFromCart(item.id)}
-                className="btn btn-danger"
+                className="btn btn-sm btn-danger"
               >
                 Remove
               </button>
             </div>
+
           </div>
         </div>
       ))}
 
-      <div className="mt-4">
-        <h4>Total: ₱{total}</h4>
+      {cartItems.length > 0 && (
+        <div className="mt-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <h4 className="mb-0">
+            Total:{" "}
+            <span style={{ color: "#6b3fa0" }}>
+              ₱{total.toLocaleString()}   {/* ✅ formatted total */}
+            </span>
+          </h4>
 
-        <button
-          onClick={clearCart}
-          className="btn btn-danger mt-2"
-        >
-          Clear Cart
-        </button>
-      </div>
+          <div className="d-flex gap-2">
+            <button onClick={clearCart} className="btn btn-outline-danger">
+              Clear Cart
+            </button>
+
+            <Checkout />  {/* ✅ Checkout sits beside Clear Cart */}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
